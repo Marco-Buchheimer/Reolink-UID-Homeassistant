@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Reolink UUID",
+        "description": "Connect to the Reolink UUID add-on. Host, port and token are filled automatically when the add-on is discovered.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token": "API token",
+          "ssl": "Use SSL"
+        }
+      },
+      "hassio_confirm": {
+        "title": "Reolink UUID add-on found",
+        "description": "The add-on is reachable at {host}:{port}. Set up the integration to create camera entities."
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the add-on.",
+      "invalid_config": "Host and API token are required."
+    },
+    "abort": {
+      "already_configured": "This add-on is already configured."
+    }
+  },
+  "entity": {
+    "camera": {
+      "sub": { "name": "Fluent" },
+      "main": { "name": "Clear" }
+    },
+    "binary_sensor": {
+      "motion": { "name": "Motion" },
+      "person": { "name": "Person" },
+      "vehicle": { "name": "Vehicle" },
+      "animal": { "name": "Animal" },
+      "doorbell": { "name": "Visitor" }
+    },
+    "sensor": {
+      "online": { "name": "Status" },
+      "wifi_signal": { "name": "Wi-Fi signal" }
+    }
+  }
+}

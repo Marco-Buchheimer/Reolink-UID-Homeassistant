@@ -1,0 +1,13 @@
+configuration:
+  log_level:
+    name: Protokollstufe
+    description: Ausführlichkeit der Add-on-Protokolle. Passwörter werden niemals protokolliert.
+  poll_interval:
+    name: Abfrageintervall
+    description: Sekunden zwischen Statusaktualisierungen der Kameras.
+  discovery_interval:
+    name: Suchintervall
+    description: Sekunden zwischen automatischen LAN-Suchen nach bekannten Kamera-UIDs.
+  default_username:
+    name: Standardbenutzername
+    description: Vorgeschlagener Benutzername beim Hinzufügen einer Kamera. Werkseitig ist das admin.

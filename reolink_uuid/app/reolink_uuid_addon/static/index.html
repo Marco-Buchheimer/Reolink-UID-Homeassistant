@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Reolink UUID</title>
+    <link rel="stylesheet" href="static/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Home Assistant</p>
+          <h1>Reolink UUID</h1>
+        </div>
+        <nav class="tabs" aria-label="Hauptbereiche">
+          <button class="tab active" data-view="dashboard">Dashboard</button>
+          <button class="tab" data-view="add">Kamera hinzufügen</button>
+        </nav>
+      </header>
+
+      <main>
+        <section id="view-dashboard" class="view active">
+          <div class="toolbar">
+            <div>
+              <h2>Kameras</h2>
+              <p class="muted">Status, Modell und erkannte Funktionen aller registrierten Geräte.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-refresh" class="btn secondary">Aktualisieren</button>
+              <button id="btn-scan" class="btn secondary">LAN scannen</button>
+            </div>
+          </div>
+          <div id="scan-result" class="scan-result hidden"></div>
+          <div id="camera-grid" class="camera-grid"></div>
+          <p id="empty-state" class="empty hidden">Noch keine Kamera hinzugefügt. Starte mit UID oder QR-Code.</p>
+        </section>
+
+        <section id="view-add" class="view">
+          <div class="panel">
+            <h2>Kamera hinzufügen</h2>
+            <p class="muted">
+              Reolink verwendet eine 16-stellige UID, keine RFC-UUID. Der QR-Code auf der Kamera enthält genau diese UID.
+              Benutzername und Passwort müssen zusätzlich eingegeben werden.
+            </p>
+
+            <div class="mode-switch">
+              <button class="chip active" data-mode="uid">UID eingeben</button>
+              <button class="chip" data-mode="scan">QR-Code scannen</button>
+              <button class="chip" data-mode="upload">QR-Bild hochladen</button>
+            </div>
+
+            <form id="add-form" class="form">
+              <div id="mode-uid" class="mode">
+                <label>
+                  UID / UUID
+                  <input id="uid-input" name="uid" autocomplete="off" spellcheck="false" placeholder="9527XXXXXXXXXXXX" />
+                </label>
+                <p id="uid-feedback" class="feedback"></p>
+              </div>
+
+              <div id="mode-scan" class="mode hidden">
+                <div class="scanner">
+                  <video id="scanner-video" playsinline muted></video>
+                  <canvas id="scanner-canvas" class="hidden"></canvas>
+                </div>
+                <div class="toolbar-actions">
+                  <button type="button" id="btn-start-scan" class="btn">Kamera starten</button>
+                  <button type="button" id="btn-stop-scan" class="btn secondary">Kamera stoppen</button>
+                </div>
+                <p id="scan-feedback" class="feedback"></p>
+              </div>
+
+              <div id="mode-upload" class="mode hidden">
+                <label class="upload">
+                  QR-Code-Bild
+                  <input id="qr-file" type="file" accept="image/*" />
+                </label>
+                <p id="upload-feedback" class="feedback"></p>
+              </div>
+
+              <div class="grid-2">
+                <label>
+                  Benutzername
+                  <input id="username-input" name="username" value="admin" autocomplete="username" />
+                </label>
+                <label>
+                  Passwort
+                  <input id="password-input" name="password" type="password" autocomplete="current-password" />
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>
+                  Kameraname (optional)
+                  <input id="name-input" name="name" maxlength="64" placeholder="Einfahrt" />
+                </label>
+                <label>
+                  IP-Adresse (optional)
+                  <input id="host-input" name="host" placeholder="Automatisch im LAN suchen" />
+                </label>
+              </div>
+              <p class="hint">
+                Ohne IP-Adresse sucht das Add-on die Kamera im lokalen Netz. Das Passwort ist das Gerätepasswort, nicht das Reolink-Cloud-Konto.
+              </p>
+              <button type="submit" class="btn" id="btn-add">Kamera registrieren</button>
+              <p id="add-feedback" class="feedback"></p>
+            </form>
+          </div>
+        </section>
+
+        <section id="view-config" class="view">
+          <div class="panel">
+            <button class="btn secondary" id="btn-back">Zurück zum Dashboard</button>
+            <h2 id="config-title">Kamera konfigurieren</h2>
+            <p id="config-meta" class="muted"></p>
+            <form id="config-form" class="form">
+              <input type="hidden" id="config-uid" />
+              <div class="grid-2">
+                <label>
+                  Kameraname
+                  <input id="config-name" maxlength="64" />
+                </label>
+                <label>
+                  IP-Adresse
+                  <input id="config-host" />
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>
+                  Benutzername
+                  <input id="config-username" />
+                </label>
+                <label>
+                  Neues Passwort (leer lassen zum Behalten)
+                  <input id="config-password" type="password" />
+                </label>
+              </div>
+              <fieldset>
+                <legend>Funktionen</legend>
+                <div id="feature-toggles" class="feature-grid"></div>
+              </fieldset>
+              <div class="toolbar-actions">
+                <button type="submit" class="btn">Speichern</button>
+                <button type="button" id="btn-test" class="btn secondary">Verbindung testen</button>
+                <button type="button" id="btn-diagnose" class="btn secondary">Diagnose</button>
+                <button type="button" id="btn-delete" class="btn danger">Kamera entfernen</button>
+              </div>
+              <p id="config-feedback" class="feedback"></p>
+            </form>
+            <div id="diagnose-box" class="diagnose hidden"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="static/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+
+bashio::log.info "Starting Reolink UUID add-on..."
+
+read_option() {
+  local key="${1}"
+  local fallback="${2}"
+  if [[ -n "${SUPERVISOR_TOKEN:-}" ]] && bashio::config.has_value "${key}"; then
+    bashio::config "${key}"
+  elif [[ -f /data/options.json ]]; then
+    python3 -c "import json,sys; print(json.load(open('/data/options.json')).get('${key}', '${fallback}'))"
+  else
+    printf '%s\n' "${fallback}"
+  fi
+}
+
+export REOLINK_UUID_LOG_LEVEL
+REOLINK_UUID_LOG_LEVEL="$(read_option log_level info)"
+export REOLINK_UUID_POLL_INTERVAL
+REOLINK_UUID_POLL_INTERVAL="$(read_option poll_interval 10)"
+export REOLINK_UUID_DISCOVERY_INTERVAL
+REOLINK_UUID_DISCOVERY_INTERVAL="$(read_option discovery_interval 300)"
+export REOLINK_UUID_DEFAULT_USERNAME
+REOLINK_UUID_DEFAULT_USERNAME="$(read_option default_username admin)"
+
+if [[ -n "${SUPERVISOR_TOKEN:-}" ]]; then
+  INGRESS_PORT="$(bashio::app.ingress_port)"
+else
+  INGRESS_PORT="${REOLINK_UUID_INGRESS_PORT:-8099}"
+fi
+export REOLINK_UUID_INGRESS_PORT="${INGRESS_PORT}"
+bashio::log.info "Ingress port: ${INGRESS_PORT}"
+
+cd /opt/reolink_uuid || exit 1
+exec python3 -m reolink_uuid_addon

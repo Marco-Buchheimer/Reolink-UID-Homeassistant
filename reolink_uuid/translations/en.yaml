@@ -1,0 +1,13 @@
+configuration:
+  log_level:
+    name: Log level
+    description: Verbosity of the add-on logs. Passwords are never written to the log.
+  poll_interval:
+    name: Poll interval
+    description: Seconds between camera status updates.
+  discovery_interval:
+    name: Discovery interval
+    description: Seconds between automatic LAN scans for known camera UIDs.
+  default_username:
+    name: Default username
+    description: Username suggested when adding a camera. The factory default is admin.

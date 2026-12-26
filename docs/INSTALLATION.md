@@ -1,0 +1,52 @@
+# Installation
+
+## Voraussetzungen
+
+- Home Assistant OS oder Supervised mit App-/Add-on-Store
+- Reolink-Kameras im selben lokalen Netz wie Home Assistant
+- Gerätepasswort der Kamera
+- Kamera bereits initialisiert, zum Beispiel mit der Reolink-App
+
+Home Assistant Container ohne Supervisor kann das Add-on nicht ausführen. Die Custom Integration allein reicht nicht, weil die Verwaltung im Add-on liegt.
+
+## Add-on installieren
+
+1. In Home Assistant **Einstellungen → Apps** öffnen. In älteren Versionen heißt der Bereich **Add-ons**.
+2. Oben rechts das Menü öffnen und **Repositories** wählen.
+3. Die URL dieses Git-Repositories eintragen und hinzufügen.
+4. Das Add-on **Reolink UUID** installieren.
+5. Optional die Add-on-Optionen anpassen, siehe `examples/addon-options.yaml`.
+6. Das Add-on starten und **Im Seitenpanel anzeigen** aktivieren.
+
+Das Add-on verwendet das Host-Netzwerk, damit die lokale UID-Suche per UDP-Broadcast funktioniert.
+
+## Integration aktivieren
+
+Beim Start kopiert das Add-on die Custom Integration nach `/homeassistant/custom_components/reolink_uuid`.
+
+1. Home Assistant neu starten.
+2. **Einstellungen → Geräte & Dienste** öffnen.
+3. Die erkannte Integration **Reolink UUID** bestätigen.
+
+Falls die Erkennung ausbleibt:
+
+1. **Integration hinzufügen → Reolink UUID**
+2. Host, Port und Token aus `/share/reolink_uuid/connection.json` übernehmen.
+
+## Manuelle Installation der Integration
+
+Falls die automatische Kopie nicht greift, den Ordner `custom_components/reolink_uuid` nach `/config/custom_components/reolink_uuid` kopieren und Home Assistant neu starten.
+
+## Updates
+
+Add-on-Updates erscheinen im App-Store. Nach einem Update das Add-on starten und Home Assistant neu starten, damit die aktualisierte Integration geladen wird.
+
+## Backups
+
+Home-Assistant-Backups sichern das Add-on inklusive `/data`. Darin liegen:
+
+- `cameras.enc` – verschlüsselte Kamerakonfiguration
+- `secret.key` – Schlüssel für die Verschlüsselung
+- `api_token` – Token für die Integration
+
+Ohne `secret.key` kann die Kamerakonfiguration nicht wiederhergestellt werden. Deshalb vollständige Backups verwenden.

@@ -1,0 +1,7 @@
+{
+  "name": "Reolink UUID",
+  "content_in_root": false,
+  "filename": "reolink_uuid",
+  "homeassistant": "2024.12.0",
+  "render_readme": true
+}

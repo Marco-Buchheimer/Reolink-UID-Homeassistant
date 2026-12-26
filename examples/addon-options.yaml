@@ -1,0 +1,4 @@
+log_level: info
+poll_interval: 10
+discovery_interval: 300
+default_username: admin
