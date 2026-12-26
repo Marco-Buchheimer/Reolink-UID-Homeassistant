@@ -27,7 +27,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 
 
 def create_app(settings: Settings, manager: CameraManager, api_token: str) -> FastAPI:
-    app = FastAPI(title="Reolink UUID", version="1.0.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="Reolink UID", version="1.0.1", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.manager = manager
     app.state.api_token = api_token
@@ -58,6 +58,7 @@ def create_app(settings: Settings, manager: CameraManager, api_token: str) -> Fa
         token = bearer_token(authorization) or x_api_token
         if tokens_match(api_token, token):
             return
+        _LOGGER.warning("UI-Zugriff verweigert für Peer %s", ip or "unbekannt")
         raise HTTPException(status_code=403, detail="Zugriff verweigert.")
 
     async def require_token(

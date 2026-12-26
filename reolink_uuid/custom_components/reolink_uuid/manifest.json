@@ -1,9 +1,9 @@
 {
   "domain": "reolink_uuid",
-  "name": "Reolink UUID",
-  "version": "1.0.0",
-  "documentation": "https://github.com/marcobuchheimer/Reolink-UUID-Homeassistant",
-  "issue_tracker": "https://github.com/marcobuchheimer/Reolink-UUID-Homeassistant/issues",
+  "name": "Reolink UID",
+  "version": "1.0.1",
+  "documentation": "https://marco-buchheimer.github.io/Reolink-UID-Homeassistant/",
+  "issue_tracker": "https://github.com/Marco-Buchheimer/Reolink-UID-Homeassistant/issues",
   "codeowners": [],
   "config_flow": true,
   "dependencies": ["ffmpeg"],

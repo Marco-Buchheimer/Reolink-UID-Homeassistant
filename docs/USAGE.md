@@ -54,7 +54,7 @@ Im Dashboard **Konfigurieren** öffnen:
 
 ## Darstellung in Home Assistant
 
-Nach der Einrichtung der Integration erscheinen die Kameras unter **Geräte & Dienste → Reolink UUID**.
+Nach der Einrichtung der Integration erscheinen die Kameras unter **Geräte & Dienste → Reolink UID**.
 
 Typische Entitäten:
 

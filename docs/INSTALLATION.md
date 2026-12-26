@@ -13,8 +13,12 @@ Home Assistant Container ohne Supervisor kann das Add-on nicht ausführen. Die C
 
 1. In Home Assistant **Einstellungen → Apps** öffnen. In älteren Versionen heißt der Bereich **Add-ons**.
 2. Oben rechts das Menü öffnen und **Repositories** wählen.
-3. Die URL dieses Git-Repositories eintragen und hinzufügen.
-4. Das Add-on **Reolink UUID** installieren.
+3. Diese Repository-URL eintragen und hinzufügen:
+
+```text
+https://github.com/Marco-Buchheimer/Reolink-UID-Homeassistant
+```
+4. Das Add-on **Reolink UID** installieren.
 5. Optional die Add-on-Optionen anpassen, siehe `examples/addon-options.yaml`.
 6. Das Add-on starten und **Im Seitenpanel anzeigen** aktivieren.
 
@@ -26,11 +30,11 @@ Beim Start kopiert das Add-on die Custom Integration nach `/homeassistant/custom
 
 1. Home Assistant neu starten.
 2. **Einstellungen → Geräte & Dienste** öffnen.
-3. Die erkannte Integration **Reolink UUID** bestätigen.
+3. Die erkannte Integration **Reolink UID** bestätigen.
 
 Falls die Erkennung ausbleibt:
 
-1. **Integration hinzufügen → Reolink UUID**
+1. **Integration hinzufügen → Reolink UID**
 2. Host, Port und Token aus `/share/reolink_uuid/connection.json` übernehmen.
 
 ## Manuelle Installation der Integration

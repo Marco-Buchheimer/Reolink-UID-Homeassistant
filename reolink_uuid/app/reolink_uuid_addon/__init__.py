@@ -1,3 +1,3 @@
-"""Reolink UUID Home Assistant add-on."""
+"""Reolink UID Home Assistant add-on."""
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"

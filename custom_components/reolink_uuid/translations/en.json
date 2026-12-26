@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Reolink UUID",
-        "description": "Connect to the Reolink UUID add-on. Host, port and token are filled automatically when the add-on is discovered.",
+        "title": "Reolink UID",
+        "description": "Connect to the Reolink UID add-on. Host, port and token are filled automatically when the add-on is discovered.",
         "data": {
           "host": "Host",
           "port": "Port",
@@ -12,7 +12,7 @@
         }
       },
       "hassio_confirm": {
-        "title": "Reolink UUID add-on found",
+        "title": "Reolink UID add-on found",
         "description": "The add-on is reachable at {host}:{port}. Set up the integration to create camera entities."
       }
     },

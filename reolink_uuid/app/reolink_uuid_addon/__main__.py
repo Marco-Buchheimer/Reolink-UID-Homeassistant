@@ -37,11 +37,12 @@ async def _run() -> None:
         host="0.0.0.0",
         port=settings.ingress_port,
         log_level=settings.log_level,
-        proxy_headers=True,
-        forwarded_allow_ips="*",
+        # Ingress auth uses the TCP peer. Trusting X-Forwarded-For would replace
+        # the Supervisor address 172.30.32.2 with the browser IP and return 403.
+        proxy_headers=False,
     )
     server = uvicorn.Server(config)
-    _LOGGER.info("Reolink UUID lauscht auf Port %s", settings.ingress_port)
+    _LOGGER.info("Reolink UID lauscht auf Port %s", settings.ingress_port)
     try:
         await server.serve()
     finally:

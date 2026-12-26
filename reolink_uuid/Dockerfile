@@ -1,15 +1,15 @@
 FROM ghcr.io/home-assistant/base-python:3.14-alpine3.24
 
-ARG BUILD_VERSION=1.0.0
+ARG BUILD_VERSION=1.0.1
 ARG BUILD_ARCH
 
 LABEL \
   io.hass.version="${BUILD_VERSION}" \
   io.hass.type="app" \
   io.hass.arch="${BUILD_ARCH}" \
-  org.opencontainers.image.title="Reolink UUID" \
-  org.opencontainers.image.description="Reolink camera management add-on for Home Assistant" \
-  org.opencontainers.image.source="https://github.com/marcobuchheimer/Reolink-UUID-Homeassistant" \
+  org.opencontainers.image.title="Reolink UID" \
+  org.opencontainers.image.description="Home Assistant add-on to add Reolink cameras by UID or QR code" \
+  org.opencontainers.image.source="https://github.com/Marco-Buchheimer/Reolink-UID-Homeassistant" \
   org.opencontainers.image.licenses="MIT"
 
 ENV \

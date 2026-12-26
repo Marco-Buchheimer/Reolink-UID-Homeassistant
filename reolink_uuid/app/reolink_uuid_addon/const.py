@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "reolink_uuid"
-ADDON_NAME = "Reolink UUID"
+ADDON_NAME = "Reolink UID"
 DEFAULT_USERNAME = "admin"
 DEFAULT_POLL_INTERVAL = 10
 DEFAULT_DISCOVERY_INTERVAL = 300

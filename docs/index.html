@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reolink Home Assistant Add-on | Kameras per UID und QR-Code einbinden</title>
+    <meta
+      name="description"
+      content="Reolink UID für Home Assistant: IP-Kameras per UID oder QR-Code hinzufügen, im LAN finden und als Stream-, Bewegungs- und Personensensoren nutzen."
+    />
+    <meta
+      name="keywords"
+      content="Reolink Home Assistant, Reolink Add-on, Reolink UID, Reolink QR-Code, Reolink Kamera, Home Assistant Kamera, Reolink Integration, Reolink IP Kamera"
+    />
+    <meta name="author" content="Marco Buchheimer" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://marco-buchheimer.github.io/Reolink-UID-Homeassistant/" />
+    <link rel="alternate" hreflang="de" href="https://marco-buchheimer.github.io/Reolink-UID-Homeassistant/" />
+    <link rel="alternate" hreflang="en" href="https://marco-buchheimer.github.io/Reolink-UID-Homeassistant/en.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="Reolink Home Assistant Add-on | UID und QR-Code" />
+    <meta
+      property="og:description"
+      content="Reolink-IP-Kameras in Home Assistant per UID oder QR-Code hinzufügen, verwalten und als Entitäten nutzen."
+    />
+    <meta property="og:url" content="https://marco-buchheimer.github.io/Reolink-UID-Homeassistant/" />
+    <meta property="og:site_name" content="Reolink UID für Home Assistant" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Reolink Home Assistant Add-on | UID und QR-Code" />
+    <meta
+      name="twitter:description"
+      content="Reolink-Kameras in Home Assistant per UID oder QR-Code einbinden."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Reolink UID für Home Assistant",
+        "alternateName": ["Reolink Home Assistant Add-on", "Reolink UUID"],
+        "applicationCategory": "HomeAutomation",
+        "operatingSystem": "Home Assistant OS",
+        "description": "Home-Assistant-Add-on zum Hinzufügen und Verwalten von Reolink-IP-Kameras per UID oder QR-Code.",
+        "url": "https://marco-buchheimer.github.io/Reolink-UID-Homeassistant/",
+        "downloadUrl": "https://github.com/Marco-Buchheimer/Reolink-UID-Homeassistant",
+        "softwareVersion": "1.0.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "author": {
+          "@type": "Person",
+          "name": "Marco Buchheimer"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    </script>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+        background: #0b1418;
+        color: #e8f4f7;
+        line-height: 1.55;
+      }
+      main { max-width: 860px; margin: 0 auto; padding: 32px 18px 64px; }
+      a { color: #3ecfbe; }
+      .card {
+        background: #122026;
+        border: 1px solid #2a4a54;
+        border-radius: 18px;
+        padding: 20px;
+        margin: 18px 0;
+      }
+      code, pre {
+        background: #0d1b20;
+        border-radius: 10px;
+        padding: 2px 6px;
+      }
+      pre { padding: 14px; overflow: auto; }
+      h1, h2 { line-height: 1.2; }
+      .muted { color: #9bb4bc; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="muted">Home Assistant · Reolink · UID · QR-Code</p>
+      <h1>Reolink-Kameras in Home Assistant per UID und QR-Code einbinden</h1>
+      <p>
+        <strong>Reolink UID</strong> ist ein Home-Assistant-Add-on mit Custom Integration.
+        Damit lassen sich Reolink-IP-Kameras ohne manuelle Suche der IP-Adresse hinzufügen,
+        sofern sie im selben lokalen Netz erreichbar sind.
+      </p>
+      <p><a href="en.html">English version</a> · <a href="https://github.com/Marco-Buchheimer/Reolink-UID-Homeassistant">GitHub-Repository</a></p>
+
+      <section class="card">
+        <h2>Funktionen</h2>
+        <ul>
+          <li>Kamera per Reolink-UID hinzufügen</li>
+          <li>Kamera per QR-Code scannen oder QR-Bild hochladen</li>
+          <li>Automatische LAN-Erkennung</li>
+          <li>Live-Stream, Snapshot, Bewegung, Person, Fahrzeug, Tier und Klingel</li>
+          <li>Oberfläche für Desktop, Tablet und Smartphone</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Installation</h2>
+        <p>In Home Assistant unter <strong>Einstellungen → Apps → Repositories</strong> diese URL hinzufügen:</p>
+        <pre>https://github.com/Marco-Buchheimer/Reolink-UID-Homeassistant</pre>
+        <p>Danach das Add-on <strong>Reolink UID</strong> installieren, starten und Home Assistant neu starten.</p>
+      </section>
+
+      <section class="card">
+        <h2>UID oder UUID?</h2>
+        <p>
+          Reolink verwendet eine 16-stellige UID, oft beginnend mit <code>9527</code>.
+          Der QR-Code auf der Kamera enthält diese UID. Das Gerätepasswort muss zusätzlich eingegeben werden.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Häufige Suchanfragen</h2>
+        <ul>
+          <li>Reolink Home Assistant einrichten</li>
+          <li>Reolink Kamera per QR-Code hinzufügen</li>
+          <li>Reolink UID in Home Assistant</li>
+          <li>Home Assistant Reolink Add-on</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

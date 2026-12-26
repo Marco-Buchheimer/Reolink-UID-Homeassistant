@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://marco-buchheimer.github.io/Reolink-UID-Homeassistant/sitemap.xml

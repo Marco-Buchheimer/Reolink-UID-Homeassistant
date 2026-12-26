@@ -1,8 +1,8 @@
-name: Reolink UUID
-version: "1.0.0"
+name: Reolink UID
+version: "1.0.1"
 slug: reolink_uuid
-description: Reolink-Kameras per UID oder QR-Code hinzufügen, verwalten und in Home Assistant bereitstellen
-url: https://github.com/marcobuchheimer/Reolink-UUID-Homeassistant
+description: Reolink-Kameras in Home Assistant per UID oder QR-Code hinzufügen, im LAN finden und als Stream- und Sensor-Entitäten nutzen
+url: https://github.com/Marco-Buchheimer/Reolink-UID-Homeassistant
 arch:
   - aarch64
   - amd64
@@ -14,7 +14,7 @@ ingress: true
 ingress_port: 0
 ingress_stream: true
 panel_icon: mdi:cctv
-panel_title: Reolink UUID
+panel_title: Reolink UID
 panel_admin: true
 host_network: true
 hassio_api: true

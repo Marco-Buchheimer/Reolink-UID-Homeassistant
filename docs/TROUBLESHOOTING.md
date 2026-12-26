@@ -26,11 +26,19 @@ Das Passwort ist das Gerätepasswort der Kamera. Das Reolink-Cloud-Konto wird ni
 - Bild scharf und nah aufnehmen.
 - Alternativ die UID unter dem QR-Code manuell eingeben.
 
+## Zugriff verweigert im Add-on-Panel
+
+Die Oberfläche darf nur über Home Assistant Ingress geöffnet werden. Wenn das Panel **Zugriff verweigert** zeigt:
+
+1. Das Add-on auf Version 1.0.1 oder neuer aktualisieren und neu starten.
+2. Das Panel über **Im Seitenpanel anzeigen** oder **Web-UI öffnen** nutzen, nicht über die direkte Host-Adresse.
+3. Im Add-on-Protokoll prüfen, ob `UI-Zugriff verweigert` erscheint.
+
 ## Keine Entitäten in Home Assistant
 
 1. Prüfen, ob das Add-on läuft.
 2. Home Assistant neu starten, nachdem die Integration kopiert wurde.
-3. Unter **Geräte & Dienste** die Integration **Reolink UUID** einrichten.
+3. Unter **Geräte & Dienste** die Integration **Reolink UID** einrichten.
 4. Add-on-Protokoll auf Discovery-Fehler prüfen.
 
 ## Doppelte Geräte
