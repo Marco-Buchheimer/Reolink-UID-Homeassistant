@@ -100,7 +100,7 @@ function renderCameras() {
         <div class="meta">
           <div>UID: ${camera.uid}</div>
           <div>Modell: ${camera.model || "unbekannt"}</div>
-          <div>IP: ${camera.host || "unbekannt"}</div>
+          <div>Verbindung: ${camera.connection === "p2p" ? "UID-Fernzugriff" : camera.host || "unbekannt"}</div>
           ${camera.last_error ? `<div>${camera.last_error}</div>` : ""}
         </div>
         <div class="features">${features || "<span>Keine Funktionen erkannt</span>"}</div>
@@ -325,7 +325,7 @@ document.getElementById("add-form").addEventListener("submit", async (event) => 
     setFeedback(els.addFeedback, "Das Kamerapasswort ist erforderlich.", false);
     return;
   }
-  setFeedback(els.addFeedback, "Kamera wird gesucht und registriert …", true);
+  setFeedback(els.addFeedback, "Kamera wird per UID gesucht und registriert …", true);
   try {
     await api("api/cameras", {
       method: "POST",

@@ -10,6 +10,7 @@ Das Add-on läuft als Container neben Home Assistant. Es stellt bereit:
 - REST-API für Oberfläche und Integration
 - UID-Validierung und QR-Dekodierung
 - LAN-Erkennung über Baichuan-UDP und Portscan
+- UID-Fernzugriff über die Reolink-P2P-Server
 - Kamerakommunikation über `reolink-aio`
 - verschlüsselte Speicherung unter `/data`
 
@@ -31,7 +32,6 @@ Reolink verwendet keine RFC-4122-UUID. Auf dem Gerät steht eine UID, in der Reg
 
 ## Grenzen
 
-- Cloud-P2P von Reolink ist proprietär und wird nicht verwendet.
-- Die UID-Suche funktioniert im selben LAN/VLAN.
+- Der UID-Fernzugriff braucht Internetzugang der Kamera und aktiviertes Reolink-P2P.
 - Das Passwort steht nicht im QR-Code und muss eingegeben werden.
 - NVR-Kit-Kameras ohne eigene UID werden über die NVR-UID und deren Kanäle abgebildet, sobald der NVR per UID oder IP erreichbar ist.

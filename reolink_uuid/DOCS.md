@@ -22,7 +22,7 @@ https://github.com/Marco-Buchheimer/Reolink-UID-Homeassistant
 - **UID:** 16-stellige Kennung vom Kameragehäuse eingeben, Passwort ergänzen.
 - **QR-Code:** Geräte-QR-Code scannen oder als Bild hochladen. Der Code enthält die UID, nicht das Passwort.
 
-Ohne IP-Adresse sucht das Add-on die Kamera im lokalen Netz.
+Ohne IP-Adresse sucht das Add-on die Kamera zuerst im lokalen Netz und danach per UID über die Reolink-Fernverbindung.
 
 ## Entitäten
 

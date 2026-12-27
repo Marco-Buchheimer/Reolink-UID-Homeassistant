@@ -1,7 +1,7 @@
 {
   "domain": "reolink_uuid",
   "name": "Reolink UID",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "documentation": "https://marco-buchheimer.github.io/Reolink-UID-Homeassistant/",
   "issue_tracker": "https://github.com/Marco-Buchheimer/Reolink-UID-Homeassistant/issues",
   "codeowners": [],

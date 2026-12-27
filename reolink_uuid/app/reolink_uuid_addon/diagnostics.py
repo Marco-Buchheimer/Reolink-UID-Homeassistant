@@ -5,9 +5,10 @@ from __future__ import annotations
 from typing import Any
 
 from .camera_client import CameraClient, CameraClientError
+from .const import BAICHUAN_PORT
 from .discovery import find_host_for_uid, tcp_port_open, udp_query_host
 from .models import CameraRecord
-from .const import BAICHUAN_PORT
+from .p2p import lookup_remote_uid
 
 
 async def diagnose_camera(record: CameraRecord, client: CameraClient | None = None) -> dict[str, Any]:
@@ -53,8 +54,12 @@ async def diagnose_camera(record: CameraRecord, client: CameraClient | None = No
         steps.append(
             {
                 "check": "host_known",
-                "ok": False,
-                "detail": "Es ist noch keine IP-Adresse gespeichert.",
+                "ok": record.connection == "p2p",
+                "detail": (
+                    "Die Kamera ist per UID-Fernzugriff verbunden."
+                    if record.connection == "p2p"
+                    else "Es ist noch keine IP-Adresse gespeichert."
+                ),
             }
         )
 
@@ -73,37 +78,49 @@ async def diagnose_camera(record: CameraRecord, client: CameraClient | None = No
             {
                 "check": "lan_discovery",
                 "ok": False,
-                "detail": (
-                    "Die UID wurde im lokalen Netz nicht gefunden. "
-                    "Die Kamera muss im selben LAN/VLAN sein. "
-                    "Akkukameras können schlafen. "
-                    "Alternativ die IP-Adresse manuell eintragen."
-                ),
+                "detail": "Die UID wurde im lokalen Netz nicht gefunden. Als Nächstes wird der Fernzugriff per UID geprüft.",
             }
         )
+
+    lookup = await lookup_remote_uid(record.uid)
+    steps.append(
+        {
+            "check": "p2p_lookup",
+            "ok": lookup.registered,
+            "detail": (
+                "Die UID ist bei den Reolink-P2P-Servern registriert und kann aus der Ferne angesprochen werden."
+                if lookup.registered
+                else "Die UID wurde bei den Reolink-P2P-Servern nicht gefunden. Die Kamera braucht Internetzugang und aktiviertes UID/P2P."
+            ),
+        }
+    )
 
     login_ok = False
     login_detail = "Anmeldung wurde nicht geprüft."
     target_host = discovered_host or host
     probe = client or CameraClient(record)
-    if target_host:
-        try:
+    try:
+        if target_host:
             await probe.connect(target_host)
-            login_ok = True
-            login_detail = "Anmeldung und Modellabfrage erfolgreich."
-        except CameraClientError as err:
-            login_detail = str(err)
-        finally:
-            if client is None:
-                await probe.close()
+        else:
+            await probe.connect_p2p()
+        login_ok = True
+        mode = "UID-Fernzugriff" if probe.connection_mode == "p2p" else f"Adresse {probe.record.host}"
+        login_detail = f"Anmeldung und Modellabfrage erfolgreich über {mode}."
+    except CameraClientError as err:
+        login_detail = str(err)
+    finally:
+        if client is None:
+            await probe.close()
     steps.append({"check": "login", "ok": login_ok, "detail": login_detail})
 
     recommendations: list[str] = []
     if not login_ok:
         recommendations.append("Benutzername und Passwort der Kamera prüfen, nicht das Reolink-Cloud-Konto.")
-        recommendations.append("Prüfen, ob HTTP/HTTPS oder der Baichuan-Port 9000 in der Kamera aktiv ist.")
+        recommendations.append("Prüfen, ob die Kamera eingeschaltet ist und Internetzugang hat.")
+        recommendations.append("In der Reolink-App UID/P2P bzw. Fernzugriff aktivieren.")
         recommendations.append("Bei Akkukameras die Kamera wecken und die Diagnose erneut starten.")
-        recommendations.append("Wenn die Kamera in einem anderen VLAN liegt, die IP-Adresse manuell angeben.")
+        recommendations.append("Wenn die Kamera im selben Netz ist, kann die IP-Adresse zusätzlich eingetragen werden.")
     if record.host and discovered_host and record.host != discovered_host:
         recommendations.append(
             f"Die gespeicherte IP {record.host} weicht von der gefundenen IP {discovered_host} ab. "
@@ -113,7 +130,9 @@ async def diagnose_camera(record: CameraRecord, client: CameraClient | None = No
     return {
         "uid": record.uid,
         "host": record.host,
+        "connection": record.connection,
         "discovered_host": discovered_host,
+        "p2p_registered": lookup.registered,
         "ok": login_ok,
         "steps": steps,
         "recommendations": recommendations,

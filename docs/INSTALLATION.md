@@ -3,7 +3,7 @@
 ## Voraussetzungen
 
 - Home Assistant OS oder Supervised mit App-/Add-on-Store
-- Reolink-Kameras im selben lokalen Netz wie Home Assistant
+- Reolink-Kameras mit UID, lokal oder an einem anderen Standort mit Internetzugang
 - Gerätepasswort der Kamera
 - Kamera bereits initialisiert, zum Beispiel mit der Reolink-App
 
@@ -22,7 +22,7 @@ https://github.com/Marco-Buchheimer/Reolink-UID-Homeassistant
 5. Optional die Add-on-Optionen anpassen, siehe `examples/addon-options.yaml`.
 6. Das Add-on starten und **Im Seitenpanel anzeigen** aktivieren.
 
-Das Add-on verwendet das Host-Netzwerk, damit die lokale UID-Suche per UDP-Broadcast funktioniert.
+Das Add-on verwendet das Host-Netzwerk, damit die lokale UID-Suche und der P2P-Fernzugriff funktionieren.
 
 ## Integration aktivieren
 

@@ -26,7 +26,12 @@ async def _run() -> None:
     fernet = load_or_create_fernet(settings.key_file)
     token = load_or_create_token(settings.token_file)
     store = CameraStore(settings.cameras_file, fernet)
-    manager = CameraManager(store, settings.poll_interval, settings.discovery_interval)
+    manager = CameraManager(
+        store,
+        settings.poll_interval,
+        settings.discovery_interval,
+        data_dir=settings.data_dir,
+    )
     await manager.start()
     write_connection_file(settings, token)
     await publish_discovery(settings, token)

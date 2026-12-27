@@ -6,7 +6,8 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
+import aiohttp
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -27,7 +28,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 
 
 def create_app(settings: Settings, manager: CameraManager, api_token: str) -> FastAPI:
-    app = FastAPI(title="Reolink UID", version="1.0.1", docs_url=None, redoc_url=None)
+    app = FastAPI(title="Reolink UID", version="1.1.0", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.manager = manager
     app.state.api_token = api_token
@@ -64,9 +65,10 @@ def create_app(settings: Settings, manager: CameraManager, api_token: str) -> Fa
     async def require_token(
         authorization: str | None = Header(default=None),
         x_api_token: str | None = Header(default=None, alias="X-API-Token"),
+        token: str | None = Query(default=None),
     ) -> None:
-        token = bearer_token(authorization) or x_api_token
-        if tokens_match(api_token, token):
+        provided = bearer_token(authorization) or x_api_token or token
+        if tokens_match(api_token, provided):
             return
         raise HTTPException(status_code=401, detail="Ungültiges API-Token.")
 
@@ -179,10 +181,69 @@ def create_app(settings: Settings, manager: CameraManager, api_token: str) -> Fa
     async def integration_health() -> dict[str, Any]:
         return {"ok": True, "status": "healthy"}
 
+    def rewrite_stream_urls(payload: dict[str, Any], request: Request) -> dict[str, Any]:
+        base = str(request.base_url).rstrip("/")
+        cameras = []
+        for camera in payload.get("cameras") or []:
+            streams = []
+            for item in camera.get("streams") or []:
+                url = str(item.get("url") or "")
+                if url.startswith("p2p:"):
+                    quality = url.split(":", 1)[1]
+                    url = (
+                        f"{base}/api/v1/cameras/{camera['uid']}/hls/{quality}/hls.m3u8"
+                        f"?token={api_token}"
+                    )
+                streams.append({**item, "url": url})
+            cameras.append({**camera, "streams": streams})
+        return {**payload, "cameras": cameras}
+
+    async def proxy_p2p_stream(uid: str, stream: str, suffix: str) -> Response:
+        origin = manager.p2p_stream_origin()
+        if origin is None:
+            raise HTTPException(status_code=502, detail="Für diese Kamera ist kein UID-Stream aktiv.")
+        path = manager.p2p_stream_path(uid, stream, suffix)
+        timeout = aiohttp.ClientTimeout(total=20)
+        try:
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.get(f"{origin}{path}") as response:
+                    body = await response.read()
+                    if response.status >= 400:
+                        raise HTTPException(status_code=502, detail="UID-Stream ist derzeit nicht verfügbar.")
+                    media_type = response.headers.get("Content-Type", "application/octet-stream")
+                    if suffix.endswith(".m3u8"):
+                        text = body.decode("utf-8", errors="replace")
+                        rewritten = []
+                        for line in text.splitlines():
+                            if line and not line.startswith("#"):
+                                rewritten.append(f"{line}?token={api_token}")
+                            else:
+                                rewritten.append(line)
+                        return Response(
+                            content="\n".join(rewritten) + "\n",
+                            media_type="application/vnd.apple.mpegurl",
+                        )
+                    return Response(content=body, media_type=media_type)
+        except aiohttp.ClientError as err:
+            raise HTTPException(status_code=502, detail="UID-Stream ist derzeit nicht verfügbar.") from err
+
     @app.get("/api/v1/cameras", dependencies=[Depends(require_token)])
-    async def integration_cameras() -> dict[str, Any]:
+    async def integration_cameras(request: Request) -> dict[str, Any]:
         payload = await manager.integration_payload()
-        return {"ok": True, **payload}
+        return {"ok": True, **rewrite_stream_urls(payload, request)}
+
+    @app.get("/api/v1/cameras/{uid}/hls/{stream}/hls.m3u8", dependencies=[Depends(require_token)])
+    async def integration_hls_playlist(uid: str, stream: str) -> Response:
+        manager.get_record(uid)
+        return await proxy_p2p_stream(uid, stream, "hls.m3u8")
+
+    @app.get(
+        "/api/v1/cameras/{uid}/hls/{stream}/segments/{sequence}.ts",
+        dependencies=[Depends(require_token)],
+    )
+    async def integration_hls_segment(uid: str, stream: str, sequence: int) -> Response:
+        manager.get_record(uid)
+        return await proxy_p2p_stream(uid, stream, f"segments/{sequence}.ts")
 
     @app.get("/api/v1/cameras/{uid}/snapshot", dependencies=[Depends(require_token)])
     async def integration_snapshot(uid: str, channel: int = 0) -> Response:

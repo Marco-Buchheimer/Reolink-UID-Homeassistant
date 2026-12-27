@@ -4,17 +4,19 @@
 
 Mögliche Ursachen:
 
-- Kamera und Home Assistant sind nicht im selben LAN/VLAN.
 - Die Kamera ist ausgeschaltet oder eine Akkukamera schläft.
-- UDP-Broadcasts werden im Netz blockiert.
+- Die Kamera hat keinen Internetzugang, deshalb scheitert der UID-Fernzugriff.
+- UID/P2P bzw. Fernzugriff ist in der Kamera deaktiviert.
+- UDP-Broadcasts werden im lokalen Netz blockiert.
 - Das Add-on läuft ohne Host-Netzwerk.
 
 Vorgehen:
 
-1. Im Dashboard **LAN scannen**.
+1. UID und Gerätepasswort prüfen.
 2. In der Kamerakonfiguration **Diagnose** starten.
-3. Die IP-Adresse manuell eintragen.
-4. Akkukamera wecken und erneut suchen.
+3. Prüfen, ob die Kamera in der Reolink-App per UID aus der Ferne erreichbar ist.
+4. Optional die IP-Adresse manuell eintragen, wenn die Kamera im selben Netz ist.
+5. Akkukamera wecken und erneut suchen.
 
 ## Anmeldung fehlgeschlagen
 
@@ -51,4 +53,4 @@ Add-on-Protokolle stehen auf der Add-on-Seite. Passwörter und Tokens werden vor
 
 ## Verbindung bricht ab
 
-Das Add-on prüft die Kameras regelmäßig und sucht offline Geräte erneut im LAN. Nach einem DHCP-Wechsel sollte die neue IP automatisch übernommen werden, sobald die UID wieder gefunden wird.
+Das Add-on prüft die Kameras regelmäßig, sucht offline Geräte erneut im LAN und verbindet entfernte Kameras wieder per UID. Nach einem DHCP-Wechsel sollte die neue IP automatisch übernommen werden, sobald die UID wieder gefunden wird.

@@ -5,7 +5,7 @@
 Das Dashboard zeigt alle registrierten Kameras mit:
 
 - Online-/Offline-Status
-- Name, UID, Modell und IP-Adresse
+- Name, UID, Modell und Verbindungsweg
 - Snapshot, sofern die Kamera erreichbar ist
 - erkannten und aktivierten Funktionen
 
@@ -20,7 +20,7 @@ Das Dashboard zeigt alle registrierten Kameras mit:
 5. Optional Name und IP-Adresse setzen.
 6. **Kamera registrieren** wählen.
 
-Wenn keine IP angegeben ist, sucht das Add-on die UID im LAN. Nach erfolgreicher Anmeldung werden Modell und Funktionen erkannt.
+Wenn keine IP angegeben ist, sucht das Add-on die UID zuerst im LAN und danach über die Reolink-Fernverbindung. So lassen sich auch Kameras an einem anderen Standort hinzufügen. Nach erfolgreicher Anmeldung werden Modell und Funktionen erkannt.
 
 ## Kamera per QR-Code hinzufügen
 

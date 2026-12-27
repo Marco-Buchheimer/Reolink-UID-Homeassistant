@@ -7,3 +7,4 @@ python-multipart>=0.0.20
 Pillow>=11.1.0
 pyzbar>=0.1.9
 reolink-aio==0.25.0
+pyneolink==0.6.1

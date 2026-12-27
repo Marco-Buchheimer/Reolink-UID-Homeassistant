@@ -72,6 +72,7 @@ class CameraRecord(BaseModel):
     username: str
     password: str
     host: str | None = None
+    connection: str = "lan"
     features: FeatureFlags = Field(default_factory=FeatureFlags)
     created_at: str = Field(default_factory=utcnow)
     updated_at: str = Field(default_factory=utcnow)

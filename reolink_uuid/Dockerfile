@@ -1,6 +1,6 @@
 FROM ghcr.io/home-assistant/base-python:3.14-alpine3.24
 
-ARG BUILD_VERSION=1.0.1
+ARG BUILD_VERSION=1.1.0
 ARG BUILD_ARCH
 
 LABEL \

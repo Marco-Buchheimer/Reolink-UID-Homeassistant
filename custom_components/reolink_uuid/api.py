@@ -43,7 +43,7 @@ class ReolinkUuidApi:
                 method,
                 url,
                 headers=self._headers(),
-                timeout=ClientTimeout(total=20),
+                timeout=ClientTimeout(total=45),
             ) as response:
                 if response.status == 401:
                     raise ReolinkUuidApiError("Ungültiges API-Token.")

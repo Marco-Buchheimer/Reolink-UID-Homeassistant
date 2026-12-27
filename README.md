@@ -12,7 +12,7 @@ Suchbegriffe, unter denen dieses Projekt gefunden werden soll: Reolink Home Assi
 
 - Reolink-Kameras per UID hinzufügen
 - Reolink-Kameras per QR-Code scannen oder QR-Bild hochladen
-- Kameras im lokalen Netz automatisch finden
+- Kameras im lokalen Netz und per UID aus der Ferne finden
 - Mehrere Kameras zentral verwalten
 - Live-Streams, Snapshots, Bewegung, Person, Fahrzeug, Tier und Klingel in Home Assistant
 - Moderne Oberfläche für Desktop, Tablet und Smartphone
@@ -37,7 +37,7 @@ Ausführliche Schritte: [docs/INSTALLATION.md](docs/INSTALLATION.md)
 
 ## English summary
 
-**Reolink UID for Home Assistant** is a Home Assistant add-on and custom integration for adding Reolink IP cameras by UID or QR code. It discovers cameras on the local network, stores credentials securely, and exposes camera, motion, person, vehicle, animal, and doorbell entities.
+**Reolink UID for Home Assistant** is a Home Assistant add-on and custom integration for adding Reolink IP cameras by UID or QR code. It discovers cameras on the local network or remotely by UID, stores credentials securely, and exposes camera, motion, person, vehicle, animal, and doorbell entities.
 
 Add this repository in the Home Assistant app store:
 
@@ -59,7 +59,7 @@ Auf dem Aufkleber unter dem QR-Code, in der Reolink-App unter Geräteinfo oder i
 
 ### Funktioniert das ohne IP-Adresse?
 
-Ja, wenn Kamera und Home Assistant im selben lokalen Netz sind. Das Add-on sucht die UID im LAN. Liegt die Kamera in einem anderen VLAN, kann die IP manuell eingetragen werden.
+Ja. Das Add-on sucht die UID zuerst im LAN und verbindet die Kamera sonst über die Reolink-Fernverbindung. Die Kamera braucht dafür Internetzugang und das Gerätepasswort.
 
 ### Unterschied zur offiziellen Reolink-Integration?
 

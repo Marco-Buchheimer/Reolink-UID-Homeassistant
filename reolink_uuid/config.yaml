@@ -1,7 +1,7 @@
 name: Reolink UID
-version: "1.0.1"
+version: "1.1.0"
 slug: reolink_uuid
-description: Reolink-Kameras in Home Assistant per UID oder QR-Code hinzufügen, im LAN finden und als Stream- und Sensor-Entitäten nutzen
+description: Reolink-Kameras in Home Assistant per UID oder QR-Code hinzufügen, im LAN und aus der Ferne finden und als Stream- und Sensor-Entitäten nutzen
 url: https://github.com/Marco-Buchheimer/Reolink-UID-Homeassistant
 arch:
   - aarch64

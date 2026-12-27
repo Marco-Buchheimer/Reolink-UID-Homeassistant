@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from .camera_client import CameraClient, CameraClientError
+from .const import P2P_STREAM_HOST, P2P_STREAM_PORT
 from .discovery import discover_devices, find_host_for_uid
 from .models import (
     CameraCreateRequest,
@@ -15,6 +18,7 @@ from .models import (
     default_features_from_capabilities,
     utcnow,
 )
+from .p2p import lookup_remote_uid
 from .storage import CameraStore
 from .uid import validate_uid
 
@@ -32,28 +36,48 @@ class CameraNotFoundError(KeyError):
 class CameraManager:
     """Own camera records, sessions, polling and rediscovery."""
 
-    def __init__(self, store: CameraStore, poll_interval: int, discovery_interval: int) -> None:
+    def __init__(
+        self,
+        store: CameraStore,
+        poll_interval: int,
+        discovery_interval: int,
+        data_dir: Path | None = None,
+    ) -> None:
         self._store = store
         self._poll_interval = poll_interval
         self._discovery_interval = discovery_interval
+        self._data_dir = data_dir
         self._records: dict[str, CameraRecord] = {}
         self._clients: dict[str, CameraClient] = {}
         self._lock = asyncio.Lock()
         self._tasks: list[asyncio.Task] = []
         self._last_discovery: list[dict[str, Any]] = []
         self._running = False
+        self._stream_server = None
+
+    @property
+    def storage_dir(self) -> Path | None:
+        if self._data_dir is None:
+            return None
+        path = self._data_dir / "pyneolink"
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+
+    def _client_for(self, record: CameraRecord) -> CameraClient:
+        return CameraClient(record, storage_dir=self.storage_dir)
 
     async def start(self) -> None:
         records = self._store.load()
         for record in records:
             self._records[record.uid] = record
-            self._clients[record.uid] = CameraClient(record)
+            self._clients[record.uid] = self._client_for(record)
         self._running = True
         self._tasks = [
             asyncio.create_task(self._poll_loop(), name="camera-poll"),
             asyncio.create_task(self._discovery_loop(), name="camera-discovery"),
         ]
         await self.refresh_all()
+        await self._sync_stream_server()
 
     async def stop(self) -> None:
         self._running = False
@@ -62,6 +86,7 @@ class CameraManager:
         if self._tasks:
             await asyncio.gather(*self._tasks, return_exceptions=True)
         self._tasks.clear()
+        await self._stop_stream_server()
         for client in self._clients.values():
             await client.close()
 
@@ -103,18 +128,6 @@ class CameraManager:
 
         host = request.host
         discovery_notes: list[str] = []
-        if not host:
-            host = await self._resolve_host(uid, request.username, request.password)
-            if host:
-                discovery_notes.append(f"Kamera im LAN unter {host} gefunden.")
-            else:
-                raise CameraClientError(
-                    "Die Kamera wurde im lokalen Netz nicht gefunden. "
-                    "Bitte prüfen, ob sie eingeschaltet und im selben Netz ist, "
-                    "oder die IP-Adresse manuell angeben.",
-                    code="not_discovered",
-                )
-
         record = CameraRecord(
             uid=uid,
             name=request.name or f"Reolink {uid[-4:]}",
@@ -122,14 +135,49 @@ class CameraManager:
             password=request.password,
             host=host,
         )
-        client = CameraClient(record)
-        await client.connect(host)
+        client = self._client_for(record)
+
+        if host:
+            await client.connect(host)
+            discovery_notes.append(f"Kamera unter {host} verbunden.")
+        else:
+            found = await find_host_for_uid(uid, include_subnet_scan=False)
+            if found:
+                try:
+                    await client._connect_direct(found.host)
+                    discovery_notes.append(f"Kamera im LAN unter {found.host} gefunden.")
+                except CameraClientError as err:
+                    if err.code == "invalid_credentials":
+                        raise
+            if not client.connected:
+                lookup = await lookup_remote_uid(uid)
+                if lookup.registered:
+                    discovery_notes.append("UID ist bei den Reolink-P2P-Servern registriert.")
+                try:
+                    await client.connect_p2p()
+                    discovery_notes.append("Kamera per UID über die Fernverbindung erreicht.")
+                except CameraClientError as err:
+                    if err.code == "invalid_credentials":
+                        raise
+                    host = await self._resolve_host(uid, request.username, request.password)
+                    if host:
+                        await client.connect(host)
+                        discovery_notes.append(f"Kamera im LAN unter {host} gefunden.")
+                    else:
+                        raise CameraClientError(
+                            "Die Kamera wurde weder im lokalen Netz noch über die UID-Fernverbindung gefunden. "
+                            "Bitte UID, Gerätepasswort und Internetverbindung der Kamera prüfen.",
+                            code="not_discovered",
+                        ) from err
+
         capabilities = client.capabilities()
         record.features = default_features_from_capabilities(capabilities)
         if not request.name:
             detected_name = client.status_payload().get("name")
             if detected_name and detected_name != "unknown":
                 record.name = str(detected_name)
+        record.host = client.record.host
+        record.connection = client.connection_mode
         record.updated_at = utcnow()
 
         async with self._lock:
@@ -143,6 +191,7 @@ class CameraManager:
             self._clients[uid] = client
             self._persist()
 
+        await self._sync_stream_server()
         payload = self.get_public(uid)
         payload["setup_notes"] = discovery_notes
         return payload
@@ -171,6 +220,7 @@ class CameraManager:
 
         if reconnect:
             await self.test_camera(uid)
+        await self._sync_stream_server()
         return self.get_public(uid)
 
     async def remove_camera(self, uid: str) -> None:
@@ -180,32 +230,42 @@ class CameraManager:
             self._records.pop(record.uid)
             self._persist()
         await client.close()
+        await self._sync_stream_server()
 
     async def test_camera(self, uid: str) -> dict[str, Any]:
         record = self.get_record(uid)
         client = self._clients[record.uid]
         host = record.host
-        if not host:
+        if host:
+            try:
+                await client.connect(host)
+            except CameraClientError as err:
+                if err.code == "invalid_credentials":
+                    raise
+                found = await find_host_for_uid(record.uid, include_subnet_scan=True)
+                if found and found.host != host:
+                    await client.connect(found.host)
+                    host = found.host
+                else:
+                    await client.connect_p2p()
+        else:
             found = await find_host_for_uid(record.uid, include_subnet_scan=True)
-            if not found:
-                raise CameraClientError(
-                    "Die Kamera wurde im lokalen Netz nicht gefunden.",
-                    code="not_discovered",
-                )
-            host = found.host
-        try:
-            await client.connect(host)
-        except CameraClientError:
-            found = await find_host_for_uid(record.uid, include_subnet_scan=True)
-            if found and found.host != host:
-                await client.connect(found.host)
-                host = found.host
+            if found:
+                try:
+                    await client.connect(found.host)
+                    host = found.host
+                except CameraClientError as err:
+                    if err.code == "invalid_credentials":
+                        raise
+                    await client.connect_p2p()
             else:
-                raise
+                await client.connect_p2p()
         async with self._lock:
-            record.host = host
+            record.host = client.record.host
+            record.connection = client.connection_mode
             record.updated_at = utcnow()
             self._persist()
+        await self._sync_stream_server()
         return self.get_public(uid)
 
     async def refresh_all(self) -> None:
@@ -227,9 +287,9 @@ class CameraManager:
                 password=password,
                 host=device.host,
             )
-            client = CameraClient(probe)
+            client = self._client_for(probe)
             try:
-                await client.connect(device.host)
+                await client._connect_direct(device.host)
                 reported = str(client.status_payload().get("reported_uid") or "").upper()
                 channel_uids = [
                     str(item.get("uid") or "").upper()
@@ -265,7 +325,7 @@ class CameraManager:
             client = self._clients[uid]
             status = client.status_payload()
             streams = []
-            if record.features.stream and client.host is not None:
+            if record.features.stream and client.connected:
                 for channel_info in status.get("channels") or [{"channel": 0}]:
                     channel = int(channel_info.get("channel", 0))
                     for stream_name in ("sub", "main"):
@@ -288,26 +348,45 @@ class CameraManager:
             )
         return {"cameras": cameras}
 
+    def p2p_stream_origin(self) -> str | None:
+        if self._stream_server is None:
+            return None
+        return f"http://{P2P_STREAM_HOST}:{P2P_STREAM_PORT}"
+
+    def p2p_stream_path(self, uid: str, stream: str, suffix: str = "hls.m3u8") -> str:
+        quality = "low" if stream == "sub" else "high"
+        return f"/{quote(uid, safe='')}/{quality}/{suffix}"
+
     async def _refresh_one(self, uid: str) -> None:
         client = self._clients.get(uid)
         record = self._records.get(uid)
         if client is None or record is None:
             return
         try:
-            if client.host is None:
+            if not client.connected:
                 host = record.host
-                if not host:
+                if host:
+                    try:
+                        await client.connect(host)
+                    except CameraClientError as err:
+                        if err.code == "invalid_credentials":
+                            raise
+                        host = None
+                if not client.connected:
                     found = await find_host_for_uid(record.uid, include_subnet_scan=False)
                     if found:
-                        host = found.host
-                if not host:
-                    client.last_error = "Keine IP-Adresse bekannt."
-                    client.last_error_code = "host_unknown"
-                    return
-                await client.connect(host)
-                if record.host != host:
+                        try:
+                            await client.connect(found.host)
+                            host = found.host
+                        except CameraClientError as err:
+                            if err.code == "invalid_credentials":
+                                raise
+                    if not client.connected:
+                        await client.connect_p2p()
+                if record.host != client.record.host or record.connection != client.connection_mode:
                     async with self._lock:
-                        record.host = host
+                        record.host = client.record.host
+                        record.connection = client.connection_mode
                         record.updated_at = utcnow()
                         self._persist()
             else:
@@ -338,27 +417,81 @@ class CameraManager:
         offline = [
             uid
             for uid, client in self._clients.items()
-            if client.host is None or client.last_error
+            if not client.connected or client.last_error
         ]
         if not offline:
             return
         devices = await discover_devices(include_subnet_scan=True)
         by_uid = {device.uid: device for device in devices if device.uid}
         for uid in offline:
-            device = by_uid.get(uid)
-            if device is None:
-                continue
             record = self._records[uid]
             client = self._clients[uid]
+            device = by_uid.get(uid)
             try:
-                await client.connect(device.host)
+                if device is not None:
+                    await client.connect(device.host)
+                else:
+                    await client.connect_p2p()
                 async with self._lock:
-                    record.host = device.host
+                    record.host = client.record.host
+                    record.connection = client.connection_mode
                     record.updated_at = utcnow()
                     self._persist()
-                _LOGGER.info("Kamera %s nach Adresswechsel unter %s wiederverbunden.", uid, device.host)
+                _LOGGER.info("Kamera %s wiederverbunden (%s).", uid, client.connection_mode)
             except CameraClientError as err:
                 _LOGGER.debug("Wiederverbindung von %s fehlgeschlagen: %s", uid, err)
+        await self._sync_stream_server()
+
+    async def _sync_stream_server(self) -> None:
+        p2p_records = [
+            record
+            for uid, record in self._records.items()
+            if self._clients[uid].connection_mode == "p2p" and record.features.stream
+        ]
+        await self._stop_stream_server()
+        if not p2p_records:
+            return
+        try:
+            from pyneolink import StreamServer
+        except ImportError:
+            _LOGGER.warning("UID-Streams können nicht gestartet werden, weil pyneolink fehlt.")
+            return
+        config = {
+            "bind": P2P_STREAM_HOST,
+            "bind_port": P2P_STREAM_PORT,
+            "cameras": [
+                {
+                    "name": record.uid,
+                    "username": record.username,
+                    "password": record.password,
+                    "uid": record.uid,
+                    "discovery": "relay",
+                }
+                for record in p2p_records
+            ],
+        }
+        try:
+            server = StreamServer(
+                config,
+                host=P2P_STREAM_HOST,
+                port=P2P_STREAM_PORT,
+                storage_dir=self.storage_dir,
+            )
+            await asyncio.to_thread(server.start)
+            self._stream_server = server
+            _LOGGER.info("UID-Streamserver für %s Kamera(s) gestartet.", len(p2p_records))
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("UID-Streamserver konnte nicht gestartet werden.")
+
+    async def _stop_stream_server(self) -> None:
+        server = self._stream_server
+        self._stream_server = None
+        if server is None:
+            return
+        try:
+            await asyncio.to_thread(server.stop)
+        except Exception:  # noqa: BLE001
+            _LOGGER.debug("UID-Streamserver konnte nicht gestoppt werden.", exc_info=False)
 
     def _persist(self) -> None:
         self._store.save(list(self._records.values()))
